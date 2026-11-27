@@ -74,7 +74,7 @@ class ParamEditor(QtWidgets.QWidget):
         self.help_btn.setText("?")
         self.help_btn.setFixedSize(18, 18)
         self.help_btn.setStyleSheet("background:#4e9a4e;color:white;border:1px solid #3a7a3a;font-weight:700;")
-        self.help_btn.setToolTip("Help")
+        self.help_btn.setToolTip("帮助")
         self.help_btn.clicked.connect(self._show_help)
         hl.addWidget(self.help_btn, 0, QtCore.Qt.AlignTop)
         outer.addWidget(self.header)
@@ -126,7 +126,7 @@ class ParamEditor(QtWidgets.QWidget):
         if obj is None:
             return
         doc = (type(obj).__doc__ or "").strip()
-        QtWidgets.QMessageBox.information(self, type(obj).__name__, doc or "No documentation available.")
+        QtWidgets.QMessageBox.information(self, type(obj).__name__, doc or "暂无文档。")
 
     def show_info(self, title: str, subtitle: str, rows):
         self.clear()

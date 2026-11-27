@@ -39,7 +39,7 @@ class PlotCanvas(QtWidgets.QWidget):
             ax.plot(x, y, color="#5c9cff", lw=1.4)
         else:
             for i in range(y.shape[1]):
-                ax.plot(x, y[:, i], lw=1.2, label=f"col {i}")
+                ax.plot(x, y[:, i], lw=1.2, label=f"列 {i}")
             ax.legend(facecolor="#20242b", edgecolor="#333945", labelcolor="#c9d1d9", fontsize=7)
         ax.set_xlabel(xlabel, color="#9aa4b2", fontsize=8)
         ax.set_ylabel(ylabel, color="#9aa4b2", fontsize=8)
@@ -69,19 +69,19 @@ class InspectorPanel(QtWidgets.QWidget):
 
         # --- properties -------------------------------------------------
         self.prop_table = QtWidgets.QTableWidget(0, 6)
-        self.prop_table.setHorizontalHeaderLabels(["Property", "Components", "Min", "Max", "Mean", "Sample"])
+        self.prop_table.setHorizontalHeaderLabels(["属性", "分量", "最小值", "最大值", "平均值", "样例"])
         self.prop_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
         self.prop_table.verticalHeader().setVisible(False)
         self.prop_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        self.tabs.addTab(self.prop_table, "Particles")
+        self.tabs.addTab(self.prop_table, "粒子")
 
         # --- particle types ---------------------------------------------
         self.types_table = QtWidgets.QTableWidget(0, 5)
-        self.types_table.setHorizontalHeaderLabels(["Type ID", "Name", "Color", "Radius", "Count"])
+        self.types_table.setHorizontalHeaderLabels(["类型 ID", "名称", "颜色", "半径", "数量"])
         self.types_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
         self.types_table.verticalHeader().setVisible(False)
         self.types_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        self.tabs.addTab(self.types_table, "Types")
+        self.tabs.addTab(self.types_table, "类型")
 
         # --- tables -----------------------------------------------------
         page = QtWidgets.QWidget()
@@ -90,9 +90,9 @@ class InspectorPanel(QtWidgets.QWidget):
         top = QtWidgets.QHBoxLayout()
         self.table_combo = QtWidgets.QComboBox()
         self.table_combo.currentTextChanged.connect(self._show_table)
-        top.addWidget(QtWidgets.QLabel("Table"))
+        top.addWidget(QtWidgets.QLabel("数据表"))
         top.addWidget(self.table_combo, 1)
-        self.btn_csv = QtWidgets.QPushButton("Export CSV")
+        self.btn_csv = QtWidgets.QPushButton("导出 CSV")
         self.btn_csv.clicked.connect(self._export_csv)
         top.addWidget(self.btn_csv)
         pl.addLayout(top)
@@ -106,7 +106,7 @@ class InspectorPanel(QtWidgets.QWidget):
         split.addWidget(self.plot)
         split.setSizes([320, 460])
         pl.addWidget(split, 1)
-        self.tabs.addTab(page, "Tables")
+        self.tabs.addTab(page, "表格")
 
         # --- attributes --------------------------------------------------
         self.attr_table = QtWidgets.QTableWidget(0, 2)
@@ -114,15 +114,15 @@ class InspectorPanel(QtWidgets.QWidget):
         self.attr_table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
         self.attr_table.verticalHeader().setVisible(False)
         self.attr_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        self.tabs.addTab(self.attr_table, "Global Attributes")
+        self.tabs.addTab(self.attr_table, "全局属性")
 
         # --- cell --------------------------------------------------------
         self.cell_view = QtWidgets.QPlainTextEdit()
         self.cell_view.setReadOnly(True)
         self.cell_view.setFont(QtGui.QFont("Consolas", 10))
-        self.tabs.addTab(self.cell_view, "Simulation Cell")
+        self.tabs.addTab(self.cell_view, "模拟盒子")
         self.tabs.removeTab(self.tabs.indexOf(self.attr_table))
-        self.tabs.addTab(self.attr_table, "Global Attributes")
+        self.tabs.addTab(self.attr_table, "全局属性")
 
         self.session.selection_changed.connect(self.refresh)
         self.session.data_changed.connect(self.refresh)
@@ -140,7 +140,7 @@ class InspectorPanel(QtWidgets.QWidget):
         if data is None:
             self.prop_table.setRowCount(0)
             self.attr_table.setRowCount(0)
-            self.cell_view.setPlainText("No data loaded")
+            self.cell_view.setPlainText("未加载数据")
             self.table_combo.clear()
             return
         self._fill_properties(data)
@@ -152,13 +152,13 @@ class InspectorPanel(QtWidgets.QWidget):
     def _summary_text(self) -> str:
         pipe = self.session.current
         if pipe is None:
-            return "No data loaded — File → Open"
+            return "未加载数据 — 文件 → 打开"
         try:
             data = self.session.compute()
             n = data.particles.count if data.particles is not None else 0
-            return f"{n:,} particles · frame {self.session.frame + 1}/{self.session.num_frames()} · {len(pipe.modifiers)} modifiers"
+            return f"{n:,} 个粒子 · 帧 {self.session.frame + 1}/{self.session.num_frames()} · {len(pipe.modifiers)} 个修改器"
         except Exception as exc:  # noqa: BLE001
-            return f"Pipeline error: {str(exc)[:200]}"
+            return f"管线错误: {str(exc)[:200]}"
 
     def _fill_properties(self, data):
         self.prop_table.setRowCount(0)
@@ -247,17 +247,17 @@ class InspectorPanel(QtWidgets.QWidget):
     def _fill_cell(self, data):
         cell = getattr(data, "cell", None)
         if cell is None:
-            self.cell_view.setPlainText("This data set has no simulation cell (non-periodic).")
+            self.cell_view.setPlainText("该数据集没有模拟盒子（非周期）。")
             return
         try:
             m = np.asarray(cell)
         except Exception:
-            self.cell_view.setPlainText("Cannot read simulation cell.")
+            self.cell_view.setPlainText("无法读取模拟盒子。")
             return
-        lines = ["Simulation cell matrix (3x4, last column = origin):", np.array2string(m, precision=6, suppress_small=False)]
+        lines = ["模拟盒子矩阵（3x4，最后一列为原点）：", np.array2string(m, precision=6, suppress_small=False)]
         try:
-            lines.append(f"\nPeriodic boundaries (PBC): {tuple(bool(x) for x in cell.pbc)}")
-            lines.append(f"Volume: {float(cell.volume):.6g}")
+            lines.append(f"\n周期性边界 (PBC): {tuple(bool(x) for x in cell.pbc)}")
+            lines.append(f"体积: {float(cell.volume):.6g}")
         except Exception:
             pass
         self.cell_view.setPlainText("\n".join(lines))

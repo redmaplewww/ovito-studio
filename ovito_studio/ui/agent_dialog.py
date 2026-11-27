@@ -65,7 +65,7 @@ def config_from_widgets(base: dict, *, redmaple, base_url, model_id, credential,
 class AgentSettingsDialog(QtWidgets.QDialog):
     def __init__(self, config: dict, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("AI Assistant — 设置")
+        self.setWindowTitle("AI 助手 — 设置")
         self.resize(640, 560)
         self.config = dict(config)
         self._diag_service: AgentService | None = None
@@ -82,9 +82,9 @@ class AgentSettingsDialog(QtWidgets.QDialog):
         form.setSpacing(7)
         self.base_url = QtWidgets.QLineEdit(self.config["base_url"])
         self.base_url.setPlaceholderText("https://api.openai.com/v1")
-        form.addRow("API Base URL", self.base_url)
+        form.addRow("API 地址", self.base_url)
         self.model_id = QtWidgets.QLineEdit(self.config["model_id"])
-        form.addRow("Model ID", self.model_id)
+        form.addRow("模型 ID", self.model_id)
         self.credential = QtWidgets.QLineEdit(self.config["credential"])
         self.credential.setPlaceholderText("可选：twin 凭据条目名；或设置 OVITO_AGENT_API_KEY")
         form.addRow("twin 凭据条目", self.credential)
@@ -192,9 +192,9 @@ class AgentSettingsDialog(QtWidgets.QDialog):
 
     def _validate(self, config: dict) -> str:
         if not config["base_url"].startswith(("http://", "https://")):
-            return "API Base URL 需要以 http:// 或 https:// 开头"
+            return "API 地址需要以 http:// 或 https:// 开头"
         if not config["model_id"] or not config["credential"]:
-            return "Model ID 与 twin 凭据条目名不能为空"
+            return "模型 ID 与 twin 凭据条目名不能为空"
         if config["max_tokens"] >= config["context_window"]:
             return "最大输出必须小于上下文窗口"
         return ""
@@ -385,14 +385,14 @@ class AgentPanel(QtWidgets.QWidget):
     def _update_context(self):
         pipe = self.session.current
         if pipe is None:
-            self.context.set_text("未加载数据 · File → Open")
+            self.context.set_text("未加载数据 · 文件 → 打开")
             return
         name = self.session.pipeline_label(pipe)
         frame = self.session.frame
         frames = self.session.num_frames(pipe)
         modifiers = len(pipe.modifiers)
         self.context.set_text(
-            f"Display: {name} · 帧 {frame + 1}/{frames} · {modifiers} 个修改器")
+            f"显示: {name} · 帧 {frame + 1}/{frames} · {modifiers} 个修改器")
 
     # ------------------------------------------------------------------ service
     def _ensure_started(self) -> bool:
@@ -459,7 +459,7 @@ class AgentPanel(QtWidgets.QWidget):
             self._finish_turn(cancelled=True)
             self._flipped_notice("⏹ 已停止本轮")
         elif kind == "error":
-            message = str(event.get("message", "Agent error"))
+            message = str(event.get("message", "Agent 错误"))
             self._had_error = True
             self._set_status("error", "执行错误", message)
             self.flow.add_item(NoticeRow(f"⚠ {message}", "error"))
@@ -573,9 +573,9 @@ class AgentPanel(QtWidgets.QWidget):
         self.composer.set_busy(True)
         if not self._ensure_started():
             if self.service.running and self._status_state != "error":
-                self._pending_prompt = (text or "Please analyze the attached image.", images)
+                self._pending_prompt = (text or "请分析附加的图片。", images)
             return
-        self._dispatch_prompt(text or "Please analyze the attached image.", images)
+        self._dispatch_prompt(text or "请分析附加的图片。", images)
 
     def _dispatch_prompt(self, text: str, images: list[dict]):
         payload = [{"mimeType": image["mimeType"], "data": image["data"]} for image in images]

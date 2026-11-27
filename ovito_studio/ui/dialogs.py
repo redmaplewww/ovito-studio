@@ -132,7 +132,7 @@ class RenderDialog(QtWidgets.QDialog):
             return
         self.renderer = cls()
         if hasattr(self, "settings_editor"):
-            self.settings_editor.set_object(self.renderer, title=name, subtitle="Renderer settings")
+            self.settings_editor.set_object(self.renderer, title=name, subtitle="渲染器设置")
 
     def _apply_preset(self, text):
         if "自定义" in text:
