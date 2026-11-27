@@ -1,0 +1,1 @@
+"""OVITO Studio application package."""

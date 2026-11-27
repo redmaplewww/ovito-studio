@@ -1,0 +1,4 @@
+ovito==3.16.0
+numpy>=1.23
+matplotlib>=3.6
+PySide6>=6.5
