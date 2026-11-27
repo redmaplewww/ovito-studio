@@ -33,10 +33,23 @@ py -3.10 -m ovito_studio testdata\fcc108.xyz testdata\fcc_traj.dump
 ## 打包 EXE
 
 ```bat
-build_exe.cmd
+build_exe.cmd          rem 单文件：dist\OVITOStudio.exe（约 150 MB）
+build_exe.cmd onedir   rem 目录版：dist\OVITOStudio\（约 340 MB，整个目录分发）
 ```
 
-产物为 `dist\OVITOStudio\OVITOStudio.exe`（onedir，整个 `dist\OVITOStudio` 目录一起分发）。构建脚本会把 `bridge.mjs` 一并打进包内，并收集 `ovito` 的原生库、插件与着色器。
+单文件版是一个自包含 exe，分发最省事，但每次启动都要把内容解压到临时目录，首次出窗口约 10 秒；目录版启动约 1 秒，适合长期放在本机使用。
+
+构建脚本**不使用全局解释器**，而是自建隔离环境 `build\venv310`（只装 `ovito` / `numpy` / `matplotlib` / `PySide6-Essentials` / `pyinstaller`）。在全局 site-packages 上打包会把 `ovito.io.ase → ase → scipy → torch`、`ovito.gui._jupyter_widget → ipywidgets → IPython` 这类可选集成链一起收进来，体积会涨到 1.3 GB。
+
+脚本会把 `bridge.mjs` 一并打进包内，收集 `ovito` 的原生库、插件与着色器，并显式排除本应用用不到的 `torch`/`scipy`/`cv2`/`IPython` 等模块。
+
+### 打包后自检
+
+```bat
+dist\OVITOStudio.exe --smoke testdata\fcc108.xyz build\smoke
+```
+
+不显示界面、不调用 API，依次验证：QApplication、`ovito` 版本、导入算例、管线计算、Tachyon 与 OpenGL 离屏渲染、XYZ 导出。结果写入 `build\smoke\smoke-report.json`（含每步耗时），退出码 0 表示全部通过。
 
 ## 内置 AI Assistant
 

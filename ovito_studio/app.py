@@ -7,6 +7,11 @@ from PySide6 import QtWidgets
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--smoke":
+        from .smoke import run
+
+        return run(sys.argv[2:])
+
     app = QtWidgets.QApplication(sys.argv)
     app.setApplicationName("OVITO Studio")
     app.setApplicationDisplayName("OVITO Studio")
