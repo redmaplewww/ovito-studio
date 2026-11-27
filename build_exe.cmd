@@ -21,10 +21,10 @@ if not exist "%PYTHON%" (
   py -3.10 -m venv build\venv310 || goto :fail
 )
 
-rem Minimal build set.  requirements.txt pins PySide6 (the full metapackage);
-rem PySide6-Essentials is enough for this app and keeps the bundle lean.
-"%PYTHON%" -m pip install --disable-pip-version-check ^
-  "ovito==3.16.0" "numpy>=2" "matplotlib>=3.6" "PySide6-Essentials" pyinstaller || goto :fail
+rem requirements.txt deliberately asks for PySide6-Essentials: the app only uses
+rem QtCore/QtGui/QtWidgets, and the full PySide6 metapackage adds ~200 MB of
+rem Addons that would never be imported.
+"%PYTHON%" -m pip install --disable-pip-version-check -r requirements.txt pyinstaller || goto :fail
 
 if "%MODE%"=="onedir" (
   set "LAYOUT=--onedir"

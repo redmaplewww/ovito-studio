@@ -17,7 +17,7 @@
 
 ## 运行（源码）
 
-要求 Python 3.10。
+要求 Python 3.10。`requirements.txt` 只要 `PySide6-Essentials`：应用只用 QtCore/QtGui/QtWidgets，装完整 `PySide6` 会多出约 200 MB 永不导入的 Addons。
 
 ```bat
 py -3.10 -m pip install -r requirements.txt
@@ -50,6 +50,17 @@ dist\OVITOStudio.exe --smoke testdata\fcc108.xyz build\smoke
 ```
 
 不显示界面、不调用 API，依次验证：QApplication、`ovito` 版本、导入算例、管线计算、Tachyon 与 OpenGL 离屏渲染、XYZ 导出。结果写入 `build\smoke\smoke-report.json`（含每步耗时），退出码 0 表示全部通过。
+
+## 发布交付包
+
+```bat
+deploy.cmd            rem 单文件版：dist\release\OVITOStudio-<VERSION>-win64.zip
+deploy.cmd onedir     rem 目录版：同上
+```
+
+`deploy.cmd` 一条命令完成四步：调用 `build_exe.cmd` 构建 → 对**构建产物**跑 `--smoke` 自检（失败即中止，不会产出坏包）→ 按 `VERSION` 暂存 `exe / README.md / LICENSE / USAGE-zh.txt / BUILD-INFO.txt` → 用 `packaging\make_release.py` 打包并生成 `.sha256`。
+
+版本号改 `VERSION` 文件；`BUILD-INFO.txt` 自动记录版本、布局、构建时间和 git commit。交付包里的中文快速上手说明固定在 `packaging\USAGE-zh.txt`（运行/自检/密钥/卸载）。归档内文件名一律用 ASCII，避免不同解压工具的 UTF-8 标志兼容问题。
 
 ## 内置 AI Assistant
 

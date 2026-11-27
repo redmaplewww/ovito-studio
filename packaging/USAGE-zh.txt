@@ -1,0 +1,47 @@
+OVITO Studio — Windows 便携版
+=============================
+本压缩包内附 BUILD-INFO.txt，记录版本、构建时间与源码 commit。
+
+一、直接运行
+------------
+双击 OVITOStudio.exe，或把文件拖到 exe 图标上，或命令行：
+
+    OVITOStudio.exe structure.xyz
+
+单文件版每次启动会先把内容解压到临时目录，首次出窗口约 10 秒，
+请留出时间，不要因为“没反应”重复双击。
+目录版（onedir）启动约 1 秒，适合长期放在本机使用。
+
+二、自检（可选）
+----------------
+不显示界面、不调用任何 API，验证导入/计算/渲染/导出全链路：
+
+    OVITOStudio.exe --smoke path\to\structure.xyz out\
+
+结果写入 out\smoke-report.json，退出码 0 表示全部通过。
+
+三、内置 AI 助手（可选）
+------------------------
+不配置也能使用全部本地分析与渲染功能。启用需要：
+
+1. Node.js >= 22.19
+2. 一份安装了 Pi SDK 的目录（设置里填路径，或设 OVITO_AGENT_SDK_PATH）
+3. 一个 OpenAI 兼容端点、模型 ID 和 API Key
+
+    set OVITO_AGENT_API_KEY=sk-...
+    OVITOStudio.exe
+
+密钥只从环境变量或凭据库读取，不写入设置、日志和会话文件。
+端点默认 https://api.openai.com/v1，可在应用设置里改。
+
+四、数据与卸载
+--------------
+会话与操作脚本在 %LOCALAPPDATA%\OVITO Studio\（可用
+OVITO_STUDIO_AGENT_DATA 指向其他目录）。
+程序无安装过程、不写注册表，删除 exe / 目录即卸载。
+
+五、许可
+--------
+本程序代码以 MIT 许可发布。OVITO 是 OVITO GmbH 的商标；所用 ovito
+Python 模块为 MIT，OVITO Basic 桌面版仅作界面参照，未复制其代码，
+也未绕过任何许可机制。详见 LICENSE 与 README.md。
