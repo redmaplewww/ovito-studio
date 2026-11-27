@@ -151,7 +151,7 @@ class Session(QtCore.QObject):
     def append_modifier(self, cls: type):
         pipe = self.current
         if pipe is None:
-            self.status_message.emit("请先打开一个数据文件（File → Open）")
+            self.status_message.emit("请先打开一个数据文件（文件 → 打开）")
             return None
         mod = cls()
         if type(mod).__name__ in ("PythonScriptModifier", "PythonModifier"):
@@ -305,7 +305,7 @@ class Session(QtCore.QObject):
     def export(self, path: str, fmt: str) -> None:
         data = self.compute()
         if data is None:
-            raise RuntimeError("No data to export")
+            raise RuntimeError("没有可导出的数据")
         kwargs = {}
         keys = list(data.particles.keys()) if data.particles is not None else []
         if fmt in ("xyz", "extxyz"):

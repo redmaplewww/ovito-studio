@@ -11,6 +11,17 @@ from .param_editor import ParamEditor
 
 GROUP_BLUE = QtGui.QColor("#2b6cb0")
 
+# OVITO visual-element object titles are English; show Chinese names in the tree.
+VIS_TITLE_ZH = {
+    "Particles": "粒子",
+    "Simulation Cell": "模拟盒子",
+    "Surface Mesh": "表面网格",
+    "Voxel Grid": "体素网格",
+    "Dislocation lines": "位错线",
+    "Dislocation Lines": "位错线",
+    "Coordinate Tripod": "坐标三脚架",
+}
+
 
 class ModifierPopup(QtWidgets.QFrame):
     """Scrollable, searchable modifier list — OVITO's Add-modification dropdown."""
@@ -256,18 +267,18 @@ class CommandPanel(QtWidgets.QWidget):
         if kind == "mod":
             self.session.set_current(pipe, idx)
             mod = pipe.modifiers[idx]
-            act = menu.addAction("Disable" if getattr(mod, "enabled", True) else "Enable")
+            act = menu.addAction("禁用" if getattr(mod, "enabled", True) else "启用")
             act.triggered.connect(lambda: item.setCheckState(
                 0, QtCore.Qt.Unchecked if getattr(mod, "enabled", True) else QtCore.Qt.Checked))
             menu.addSeparator()
-            menu.addAction("Duplicate", self.session.duplicate_modifier)
-            menu.addAction("Delete", self.session.remove_modifier)
+            menu.addAction("复制", self.session.duplicate_modifier)
+            menu.addAction("删除", self.session.remove_modifier)
             menu.addSeparator()
-            menu.addAction("Move Up", lambda: self.session.move_modifier(-1))
-            menu.addAction("Move Down", lambda: self.session.move_modifier(1))
+            menu.addAction("上移", lambda: self.session.move_modifier(-1))
+            menu.addAction("下移", lambda: self.session.move_modifier(1))
         elif kind == "pipe":
             self.session.set_current(pipe, None)
-            menu.addAction("Add modification…", self.add_combo.showPopup)
+            menu.addAction("添加 modification…", self.add_combo.showPopup)
         if not menu.isEmpty():
             menu.exec(self.tree.viewport().mapToGlobal(pos))
 
@@ -285,7 +296,7 @@ class CommandPanel(QtWidgets.QWidget):
                 if multi:
                     root = QtWidgets.QTreeWidgetItem([self._pipe_name(pipe, i)])
                     root.setData(0, QtCore.Qt.UserRole, ("pipe", pipe, None))
-                    root.setToolTip(0, "Pipeline — click to show source settings")
+                    root.setToolTip(0, "数据管线 — 点击显示数据源设置")
                     self.tree.addTopLevelItem(root)
                     root.setExpanded(True)
 
@@ -296,13 +307,13 @@ class CommandPanel(QtWidgets.QWidget):
                         self.tree.addTopLevelItem(item)
 
                 # Visual elements
-                vis_root, vis_label = self._group_item("Visual elements")
+                vis_root, vis_label = self._group_item("可视元素")
                 add(vis_root)
                 self.tree.setItemWidget(vis_root, 0, vis_label)
                 for j, vis in enumerate(getattr(pipe, "vis_elements", [])):
                     title = getattr(vis, "object_title", type(vis).__name__)
                     if title.lower().startswith(("particles", "simulation")):
-                        item = QtWidgets.QTreeWidgetItem([title])
+                        item = QtWidgets.QTreeWidgetItem([VIS_TITLE_ZH.get(title, title)])
                         item.setData(0, QtCore.Qt.UserRole, ("vis", pipe, j))
                         item.setFlags(item.flags() | QtCore.Qt.ItemIsUserCheckable)
                         item.setCheckState(0, QtCore.Qt.Checked if getattr(vis, "enabled", True) else QtCore.Qt.Unchecked)
@@ -310,7 +321,7 @@ class CommandPanel(QtWidgets.QWidget):
                 vis_root.setExpanded(True)
 
                 # Data source
-                src_root, src_label = self._group_item("Data source")
+                src_root, src_label = self._group_item("数据源")
                 add(src_root)
                 self.tree.setItemWidget(src_root, 0, src_label)
                 src = QtWidgets.QTreeWidgetItem([self._pipe_name(pipe, i)])
@@ -346,7 +357,7 @@ class CommandPanel(QtWidgets.QWidget):
         try:
             return self.session.pipeline_label(pipe)
         except Exception:
-            return f"Pipeline {index + 1}"
+            return f"管线 {index + 1}"
 
     def _group_item(self, text):
         item = QtWidgets.QTreeWidgetItem([""])
@@ -376,7 +387,7 @@ class CommandPanel(QtWidgets.QWidget):
             if not (self.session.current is pipe and self.session.current_modifier_index is None):
                 self.session.set_current(pipe, None)
             vis = pipe.vis_elements[idx]
-            self.editor.set_object(vis, subtitle=f"{type(vis).__name__} · visual element")
+            self.editor.set_object(vis, subtitle=f"{type(vis).__name__} · 可视元素")
         else:
             if not (self.session.current is pipe and self.session.current_modifier_index is None):
                 self.session.set_current(pipe, None)
@@ -393,15 +404,15 @@ class CommandPanel(QtWidgets.QWidget):
         except Exception:
             pass
         rows = [
-            ("Current file", os.path.basename(path) if path else "—"),
-            ("Directory", os.path.dirname(path) if path else "—"),
-            ("Frames", n),
-            ("Current frame", f"Timestep {timestep}"),
-            ("Showing frame", f"{self.session.frame + 1} of {n}"),
-            ("Playback ratio", "1 / 1"),
-            ("Modifiers", len(pipe.modifiers)),
+            ("当前文件", os.path.basename(path) if path else "—"),
+            ("目录", os.path.dirname(path) if path else "—"),
+            ("帧数", n),
+            ("当前帧", f"时间步 {timestep}"),
+            ("显示帧", f"第 {self.session.frame + 1} 帧，共 {n} 帧"),
+            ("播放比例", "1 / 1"),
+            ("修改器数", len(pipe.modifiers)),
         ]
-        self.editor.show_info("External file", "", rows)
+        self.editor.show_info("外部文件", "", rows)
 
     def _on_item_changed(self, item, column):
         if self._building:

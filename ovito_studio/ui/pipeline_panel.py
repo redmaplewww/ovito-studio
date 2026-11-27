@@ -100,7 +100,7 @@ class PipelinePanel(QtWidgets.QWidget):
                 return os.path.basename(str(path))
         except Exception:
             pass
-        return f"Pipeline {index + 1}"
+        return f"管线 {index + 1}"
 
     @staticmethod
     def _pipe_tooltip(pipe) -> str:

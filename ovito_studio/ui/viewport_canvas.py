@@ -22,6 +22,18 @@ from ..core.guard import busy, is_busy
 _RENDERING = False
 _INTERACTION_OWNER = None
 
+# Internal viewport titles stay in English (used by layout logic); these are the
+# Chinese labels drawn in the corner of each viewport.
+VIEW_TITLE_ZH = {
+    "Top": "顶视图",
+    "Bottom": "底视图",
+    "Front": "前视图",
+    "Back": "后视图",
+    "Left": "左视图",
+    "Right": "右视图",
+    "Perspective": "透视",
+}
+
 
 def _unit(v):
     v = np.asarray(v, dtype=float)
@@ -220,11 +232,11 @@ class ViewportCanvas(QtWidgets.QWidget):
             p.setPen(QtGui.QColor("#8a94a3"))
             p.setFont(QtGui.QFont("Segoe UI", 11))
             p.drawText(self.rect(), QtCore.Qt.AlignCenter,
-                       "File → Open 打开 LAMMPS / XYZ / VASP 等文件\n\n"
-                       "Left-drag rotate · Right/middle-drag pan · Wheel zoom · F fit")
+                       "文件 → 打开 载入 LAMMPS / XYZ / VASP 等文件\n\n"
+                       "左键拖动旋转 · 右键/中键拖动平移 · 滚轮缩放 · F 适配")
         else:
             p.setPen(QtGui.QColor("#8a94a3"))
-            msg = self._error or "Rendering…"
+            msg = self._error or "正在渲染…"
             p.drawText(self.rect(), QtCore.Qt.AlignCenter, msg)
         self._paint_overlay(p)
         self._paint_axes(p)
@@ -235,11 +247,11 @@ class ViewportCanvas(QtWidgets.QWidget):
         if self.title:
             p.setFont(QtGui.QFont("Segoe UI", 9))
             p.setPen(QtGui.QColor("#ffffff"))
-            p.drawText(8, 18, self.title)
+            p.drawText(8, 18, VIEW_TITLE_ZH.get(self.title, self.title))
         if self._error:
             p.setFont(QtGui.QFont("Segoe UI", 8))
             p.setPen(QtGui.QColor("#ff6666"))
-            p.drawText(8, self.height() - 10, "⚠ render error")
+            p.drawText(8, self.height() - 10, "⚠ 渲染错误")
         if self.active:
             p.setPen(QtGui.QPen(QtGui.QColor("#ffff00"), 2))
             p.drawRect(self.rect().adjusted(1, 1, -1, -1))
